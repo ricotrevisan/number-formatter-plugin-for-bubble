@@ -1,35 +1,22 @@
+# Number & Date Formatter (Intl Toolkit)
 
-# working with Pled
+Use the **bubble-plugin-development** skill for the shared workflow (Pled, Buildprint branching, remote sync, and verifying against the real Bubble UI).
 
-## Essential Context
+## Plugin-specific facts
 
-- Project purpose: this is a Bubble.io plugin
-- Core workflow: Pull → Edit locally → Push back to Bubble.
-- You can run `pled watch` to automatically encode and push when there are changes to the `src/` directory.
-- File structure: src/ contains decoded human-readable files, dist/ contains encoded Bubble JSON, lib/ contains any libraries that you might want to add to your project
+- Plugin ID: `1673553861533x570046010089013250` (stored in `.plugin_id`).
+- Elements under `src/elements/`: `number-formatter-AAC` and `date-formatter-ABG`. Both run directly against browser-native `Intl` with no external runtime bundle (`lib/index.js` and element `headers.html` are empty; `lib/package.json` is an unused template placeholder).
+- Dev app: `tiptap-plugin`. Develop and verify plugin changes here on a feature branch. Buildprint profile `ricowtf`: run every command as `BUILDPRINT_PROFILE=ricowtf buildprint ...`.
+- Public demo page: `nocode-to-knowcode` (`/version-test/formatter`). Buildprint cannot access this app (Bubble free plan); update it via Bubble's official MCP or the Bubble editor (see `bubble-plugin-development`'s "Public demo pages").
+- Secret: `BUBBLE_COOKIE` environment variable (keep out of Git).
 
-## Bubble apps
+## Testing & Verification
 
-Use the **bubble-plugin-development** skill for the shared workflow (Pled, Buildprint branching, verifying against the real Bubble UI).
+Use the Node version in `.node-version`:
 
-- Dev app: `tiptap-plugin`. Develop and verify plugin changes here. Buildprint profile `ricowtf`: run every command as `BUILDPRINT_PROFILE=ricowtf buildprint ...`.
-- Public demo pages: `nocode-to-knowcode`. Buildprint cannot access this app (Bubble free plan). Edit it in the Bubble editor, and copy new sections over from `tiptap-plugin` (see the skill's "Public demo pages").
-
-## Key Commands & Usage
-
-- Plugin ID is stored in `.plugin_id` (committed to repo)
-- COOKIE must be set as a global environment variable (it is the only secret)
-- Main commands: pull, push, watch, encode, init
-- Testing commands and patterns
-
-## Development Guidelines
-
-- when changing `lib/index.js`, run `npm run build` in the `lib/` directory, then rename the `lib/dist.js` file to the latest version (start at `dist-v01.js` and go up from there), the run `pled upload lib/dist-vVERSION.js`
-- when making changes to an element's `initialize.js` or `update.js`, in order to verify if the changes are working, use the Playwright MCP server and open the page listed in env var "TEST_URL"
-- in initialize and update, you never have to add the standard bubble `function(properties...)`. Pled will do that automatically.
-- `initialize.js` runs with `instance` and `context`
-- `update.js` runs with `instance`, `properties`, and `context`
-- if a `shared_keys` is `secure`, it is never available in the elements, only in server-side actions.
+- Install deps: `npm ci`
+- Run full local suite: `npm test` (runs `npm run test:contract` then `npm run test:browser` with Playwright across Chromium, Firefox, and WebKit). See `tests/README.md` for harness coverage and limits.
+- Verify real Bubble UI behavior on the `tiptap-plugin` branch preview URL using T3's `preview_*` tools first, or `agent-browser` through `browserq` outside T3.
 
 ## Agent skills
 
